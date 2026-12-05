@@ -3,7 +3,6 @@ import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 import LogoutButton from './LogoutButton';
 
-// Cette ligne dit à Next.js : "Ne garde pas cette page en mémoire, recharge à chaque fois"
 export const dynamic = 'force-dynamic';
 
 export default async function ProtectedPage() {
@@ -14,23 +13,20 @@ export default async function ProtectedPage() {
     redirect('/login');
   }
 
-  // On ajoute "error" pour capturer un éventuel problème
-  const { data: profile, error } = await supabase
+  const { data: profile } = await supabase
     .from('profiles')
     .select('full_name, role')
     .eq('id', user.id)
     .single();
 
   return (
-    <div style={{ padding: '2rem' }}>
-      <h1>Page protégée</h1>
-      <p>Bienvenue, {profile?.full_name || user.email} !</p>
-      <p>Votre rôle : {profile?.role || 'Non trouvé'}</p>
-      
-      {/* Si la base de données refuse l'accès, on affiche l'erreur en rouge */}
-      {error && <p style={{ color: 'red' }}>Erreur DB : {error.message}</p>}
-      
-      <LogoutButton />
+    <div className="min-h-screen p-8 flex flex-col items-center justify-center">
+      <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full text-center">
+        <h1 className="text-2xl font-bold mb-4">Page protégée</h1>
+        <p className="text-gray-700">Bienvenue, <strong>{profile?.full_name || user.email}</strong> !</p>
+        <p className="text-gray-500 mb-6">Votre rôle : {profile?.role}</p>
+        <LogoutButton />
+      </div>
     </div>
   );
 }
